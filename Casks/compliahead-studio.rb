@@ -1,6 +1,6 @@
 cask "compliahead-studio" do
-  version "23.0.0"
-  sha256 "11b8f647b9c711734fb2f2ea9e8c105968a2b49d40130b6280f9be79f4fca051"
+  version "23.0.2"
+  sha256 "d280134a7ad118223b46a6a51f6c2f7d7baaae270fae47d5f1464bde4e1d9489"
 
   url "https://github.com/jeffmichaeljohnson-tech/compliahead/releases/download/v#{version}/CompliAhead_#{version}_universal.dmg"
   name "CompliAhead Studio"
