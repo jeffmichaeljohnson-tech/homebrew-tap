@@ -1,0 +1,57 @@
+name: Cask CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-cask:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate cask Ruby syntax
+        run: ruby -c Casks/compliahead-studio.rb
+
+      - name: Verify cask version, SHA-256, README parity, and LICENSE
+        run: |
+          python3 -I - <<'PY'
+          import pathlib, re, sys
+
+          cask = pathlib.Path("Casks/compliahead-studio.rb").read_text(encoding="utf-8")
+          readme = pathlib.Path("README.md").read_text(encoding="utf-8")
+          lic = pathlib.Path("LICENSE")
+
+          ver_m = re.search(r'^\s*version\s+"(\d+\.\d+\.\d+)"\s*$', cask, re.M)
+          sha_m = re.search(r'^\s*sha256\s+"([0-9a-f]{64})"\s*$', cask, re.M)
+          url_m = re.search(r'^\s*url\s+"https://github\.com/jeffmichaeljohnson-tech/compliahead/releases/download/v#\{version\}/CompliAhead_#\{version\}_universal\.dmg"\s*$', cask, re.M)
+          app_m = re.search(r'^\s*app\s+"[^"]+\.app"\s*$', cask, re.M)
+
+          errors = []
+          if not ver_m:
+              errors.append("missing or invalid semver version stanza")
+          if not sha_m:
+              errors.append("missing or invalid 64-hex sha256 stanza")
+          if not url_m:
+              errors.append("missing or unexpected release url stanza")
+          if not app_m:
+              errors.append("missing app stanza")
+          if ver_m and f"v{ver_m.group(1)}" not in readme:
+              errors.append(f"README.md missing version v{ver_m.group(1)}")
+          if not lic.is_file() or "Apache License" not in lic.read_text(encoding="utf-8"):
+              errors.append("LICENSE missing or not Apache-2.0")
+
+          if errors:
+              sys.stderr.write("CASK_CI_FAIL: " + "; ".join(errors) + "\n")
+              raise SystemExit(1)
+          print(f"CASK_CI_OK: version={ver_m.group(1)} sha256={sha_m.group(1)[:12]}...")
+          PY
