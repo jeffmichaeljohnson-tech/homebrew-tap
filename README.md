@@ -1,6 +1,6 @@
 # Homebrew Tap — CompliAhead Studio
 
-Install the signed, notarized macOS desktop app (`v23.0.0`, universal DMG):
+Install the signed, notarized macOS desktop app (`v23.0.2`, universal DMG):
 
 ```bash
 brew install --cask jeffmichaeljohnson-tech/tap/compliahead-studio
