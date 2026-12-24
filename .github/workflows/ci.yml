@@ -41,6 +41,8 @@ jobs:
               errors.append("missing or invalid semver version stanza")
           if not sha_m:
               errors.append("missing or invalid 64-hex sha256 stanza")
+          elif sha_m.group(1) == "0" * 64 or len(set(sha_m.group(1))) == 1:
+              errors.append("placeholder or degenerate sha256 stanza")
           if not url_m:
               errors.append("missing or unexpected release url stanza")
           if not app_m:
